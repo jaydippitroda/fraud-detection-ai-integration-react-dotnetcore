@@ -1,90 +1,104 @@
-# Fraud Detection AI System
+# Fraud Detection App
 
-A full-stack fraud detection application using:
+Full-stack AI-powered fraud detection system built with:
 
-- **Python + FastAPI** → AI/ML fraud prediction service
-- **.NET Minimal API** → Backend gateway/API orchestration
 - **React** → Frontend UI
-- **Scikit-learn** → Machine learning model
-
----
-
-# Architecture
-
-```text
-React App
-   ↓
-.NET Minimal API
-   ↓
-Python FastAPI AI Service
-   ↓
-Fraud Detection ML Model
-```
-
----
-
-# Features
-
-- Predict whether a transaction is fraudulent
-- Probability score for fraud
-- React UI for transaction input
-- .NET API gateway
-- Python ML microservice
-- Swagger support
-- Easy to extend with Redis/Kafka/SignalR
+- **.NET Minimal API** → API Gateway
+- **Python FastAPI** → ML prediction service
+- **Scikit-learn** → Fraud detection model
 
 ---
 
 # Project Structure
 
 ```text
-fraud-detection/
+FRAUD-DETECTION-APP/
 │
-├── fraud-detection-api/         # .NET Minimal API
+├── fraud-detection-ui/
+│   ├── src/
+│   ├── public/
+│   └── package.json
 │
-├── fraud-detection-ai/          # Python FastAPI service
-│   ├── app.py
-│   ├── train_model.py
-│   └── fraud_model.pkl
+├── FraudGatewayApi/
+│   └── Program.cs
 │
-└── fraud-detection-ui/          # React frontend
+├── ml-model/
+│   ├── fraud_model.pkl
+│   └── train_model.py
+│
+├── Python-FastApi/
+│   └── fraud_detection_api.py
+│
+└── README.md
 ```
 
 ---
 
-# 1. Python AI Service Setup
+# Architecture
 
-## Navigate
-
-```bash
-cd fraud-detection-ai
+```text
+React UI
+   ↓
+.NET Minimal API (Gateway)
+   ↓
+Python FastAPI (AI Service)
+   ↓
+Fraud Detection Model (.pkl)
 ```
 
-## Install dependencies
+---
+
+# Setup Guide
+
+## 1. Train ML Model
+
+Navigate to:
 
 ```bash
-pip install fastapi uvicorn scikit-learn pandas numpy joblib
+cd ml-model
 ```
 
-## Train model
+Install dependencies:
+
+```bash
+pip install scikit-learn pandas numpy joblib
+```
+
+Train model:
 
 ```bash
 python train_model.py
 ```
 
-This creates:
+This generates:
 
 ```text
 fraud_model.pkl
 ```
 
-## Run FastAPI
+---
+
+## 2. Run Python FastAPI
+
+Navigate:
 
 ```bash
-uvicorn app:app --reload --port 8000
+cd Python-FastApi
 ```
 
-Open:
+Install dependencies:
+
+```bash
+pip install fastapi uvicorn
+```
+
+Run:
+
+```bash
+uvicorn fraud_detection_api:app --reload --port 8000
+```
+
+Open Swagger:
 
 ```text
 http://localhost:8000/docs
@@ -92,21 +106,21 @@ http://localhost:8000/docs
 
 ---
 
-# 2. .NET Minimal API Setup
+## 3. Run .NET Gateway API
 
-## Navigate
+Navigate:
 
 ```bash
-cd fraud-detection-api
+cd FraudGatewayApi
 ```
 
-## Restore packages
+Restore:
 
 ```bash
 dotnet restore
 ```
 
-## Run API
+Run:
 
 ```bash
 dotnet run
@@ -120,21 +134,21 @@ https://localhost:xxxx/swagger
 
 ---
 
-# 3. React App Setup
+## 4. Run React UI
 
-## Navigate
+Navigate:
 
 ```bash
 cd fraud-detection-ui
 ```
 
-## Install packages
+Install:
 
 ```bash
 npm install
 ```
 
-## Run
+Run:
 
 ```bash
 npm start
@@ -150,7 +164,7 @@ http://localhost:3000
 
 # API Flow
 
-### React → .NET
+## React → .NET
 
 POST:
 
@@ -170,7 +184,7 @@ Payload:
 
 ---
 
-### .NET → Python
+## .NET → FastAPI
 
 POST:
 
@@ -190,7 +204,7 @@ Payload:
 
 ---
 
-### Python Response
+## FastAPI Response
 
 ```json
 {
@@ -201,84 +215,89 @@ Payload:
 
 ---
 
-# Sample Test
+# Common Issues
 
-Input:
+## FastAPI import error
 
-```text
-Amount: 9000
-Hour: 2
-Location Risk: 5
+Wrong:
+
+```bash
+uvicorn fraud-detection-api:app --reload
 ```
 
-Output:
+Correct:
 
-```text
-Fraud: YES
-Probability: 96%
+```bash
+uvicorn fraud_detection_api:app --reload
 ```
+
+Python filenames cannot contain `-`.
 
 ---
 
-# Important Notes
+## 422 Unprocessable Entity
 
-## Python file naming
+Ensure .NET sends:
+
+```json
+{
+  "location_risk": 5
+}
+```
 
 Use:
-
-```text
-app.py
-```
-
-Do NOT use:
-
-```text
-fraud-detection-api.py
-```
-
-Hyphens are invalid for Python imports.
-
----
-
-## C# snake_case conversion
-
-Minimal API uses:
 
 ```csharp
 JsonNamingPolicy.SnakeCaseLower
 ```
 
-This converts:
+and property:
 
-```text
-LocationRisk → location_risk
+```csharp
+LocationRisk
 ```
 
-required by FastAPI.
+---
+
+## Model file not found
+
+In `fraud_detection_api.py`, use:
+
+```python
+from pathlib import Path
+import joblib
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+MODEL_PATH = BASE_DIR / "ml-model" / "fraud_model.pkl"
+
+model = joblib.load(MODEL_PATH)
+```
+
+This ensures Python can find the model.
 
 ---
 
 # Tech Stack
 
-- Python
-- FastAPI
-- Scikit-learn
-- .NET 10 Minimal API
 - React
 - Axios
-- Swagger/OpenAPI
+- ASP.NET Core Minimal API
+- Swagger
+- Python FastAPI
+- Scikit-learn
+- Joblib
 
 ---
 
-# Future Improvements
+# Future Enhancements
 
 - Redis caching
-- SQL persistence
-- SignalR live alerts
-- Docker containers
-- Kubernetes deployment
-- Kafka event streaming
-- Advanced ML models (XGBoost)
+- SQL database logging
+- SignalR real-time alerts
+- Docker
+- Kubernetes
+- Kafka
+- XGBoost model
 
 ---
 
